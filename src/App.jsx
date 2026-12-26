@@ -1,67 +1,109 @@
 import { useMemo, useState } from "react";
 
-const seed = [
-  { id: 1, title: "Connect GitHub repository", detail: "Repository linked and verified", done: true },
-  { id: 2, title: "Create the React workspace", detail: "Vite and React are configured", done: true },
-  { id: 3, title: "Run a production build", detail: "Validate the app with GitHub Actions", done: false },
+const people = [
+  { id: "roshaan", name: "Roshaan", initials: "R", color: "sage", you: true },
+  { id: "ayan", name: "Ayan", initials: "A", color: "peach" },
+  { id: "rahul", name: "Rahul", initials: "R", color: "lavender" },
+  { id: "sameer", name: "Sameer", initials: "S", color: "blue" },
 ];
-const bars = [34, 52, 43, 68, 49, 78, 58, 88, 63, 75, 55, 96];
-function Icon({ name }) {
-  const p = {
-    grid: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
-    chart: <><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></>,
-    layers: <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>,
-    settings: <><circle cx="12" cy="12" r="3"/><path d="M19 13.5a1.7 1.7 0 0 0 .4 1.8l.1.1-2.4 2.4-.1-.1a1.7 1.7 0 0 0-1.8-.4 1.7 1.7 0 0 0-1 1.5v.2h-3.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.4l-.1.1-2.4-2.4.1-.1a1.7 1.7 0 0 0 .4-1.8 1.7 1.7 0 0 0-1.5-1H4v-3.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.4-1.8l-.1-.1 2.4-2.4.1.1a1.7 1.7 0 0 0 1.8.4 1.7 1.7 0 0 0 1-1.5V3h3.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.4l.1-.1 2.4 2.4-.1.1a1.7 1.7 0 0 0-.4 1.8 1.7 1.7 0 0 0 1.5 1h.2v3.4h-.2a1.7 1.7 0 0 0-1.5 1Z"/></>,
-    search: <><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></>,
-    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></>,
-    plus: <><path d="M12 5v14M5 12h14"/></>,
+const seedExpenses = [
+  { id: 1, title: "Monthly groceries", category: "Ration", amount: 2450, paidBy: "ayan", date: "Today", split: ["roshaan","ayan","rahul","sameer"], icon: "basket" },
+  { id: 2, title: "Milk & dairy", category: "Milk", amount: 680, paidBy: "rahul", date: "Today", split: ["roshaan","ayan","rahul","sameer"], icon: "milk" },
+  { id: 3, title: "Gas cylinder", category: "Gas", amount: 1100, paidBy: "sameer", date: "Yesterday", split: ["roshaan","ayan","rahul","sameer"], icon: "flame" },
+  { id: 4, title: "Vegetables", category: "Vegetables", amount: 530, paidBy: "roshaan", date: "Yesterday", split: ["roshaan","ayan","rahul","sameer"], icon: "carrot" },
+  { id: 5, title: "Rice & atta", category: "Ration", amount: 1900, paidBy: "ayan", date: "22 Dec", split: ["roshaan","ayan","rahul","sameer"], icon: "wheat" },
+  { id: 6, title: "Cleaning supplies", category: "Home", amount: 450, paidBy: "rahul", date: "21 Dec", split: ["roshaan","ayan","rahul","sameer"], icon: "sparkles" },
+  { id: 7, title: "Drinking water", category: "Water", amount: 350, paidBy: "roshaan", date: "20 Dec", split: ["roshaan","ayan","rahul","sameer"], icon: "droplet" },
+  { id: 8, title: "Tea & snacks", category: "Food", amount: 1000, paidBy: "sameer", date: "19 Dec", split: ["roshaan","ayan","rahul","sameer"], icon: "coffee" },
+];
+const money = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const person = id => people.find(p => p.id === id);
+function Icon({ name, size = 20 }) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+  const paths = {
+    home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></>,
+    receipt: <><path d="M4 3h16v18l-3-2-3 2-2-2-3 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h3"/></>,
+    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
+    wallet: <><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 15h.01"/><path d="M6 5V3h12v2"/></>,
+    plus: <path d="M12 5v14M5 12h14"/>,
     arrow: <><path d="M5 12h14M13 6l6 6-6 6"/></>,
+    chevron: <path d="m9 18 6-6-6-6"/>,
+    dots: <><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>,
+    close: <path d="m18 6-12 12M6 6l12 12"/>,
+    basket: <><path d="m3 10 2 10h14l2-10zM8 10l4-7 4 7M8 14v3M12 14v3M16 14v3"/></>,
+    milk: <><path d="M8 3h8l2 4v14H6V7zM8 3l-2 4h12l-2-4M6 11h12"/></>,
+    flame: <><path d="M12 22c4 0 7-3 7-7 0-3-2-5-4-7 0 3-2 4-2 4 0-5-3-8-4-9 0 5-4 7-4 12a7 7 0 0 0 7 7Z"/><path d="M12 22c-2 0-3-2-3-4s2-3 3-5c2 2 3 3 3 5s-1 4-3 4Z"/></>,
+    carrot: <><path d="m5 5 14 14M5 5c-2-2-2-4 0-4s4 0 4 2M5 5c-2 2-4 2-4 0s0-4 2-4M19 19c3-3 4-7 2-9-2-2-6-1-9 2s-4 7-2 9 6 1 9-2Z"/></>,
+    wheat: <><path d="M12 22V3M12 8C7 8 6 5 6 3c4 0 6 2 6 5ZM12 13c-5 0-6-3-6-5 4 0 6 2 6 5ZM12 18c-5 0-6-3-6-5 4 0 6 2 6 5ZM12 8c5 0 6-3 6-5-4 0-6 2-6 5ZM12 13c5 0 6-3 6-5-4 0-6 2-6 5ZM12 18c5 0 6-3 6-5-4 0-6 2-6 5Z"/></>,
+    sparkles: <><path d="m12 3 1.5 6.5L20 11l-6.5 1.5L12 19l-1.5-6.5L4 11l6.5-1.5zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></>,
+    droplet: <><path d="M12 22a7 7 0 0 0 7-7c0-4-7-13-7-13S5 11 5 15a7 7 0 0 0 7 7Z"/></>,
+    coffee: <><path d="M4 8h13v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h2a2 2 0 1 1 0 4h-2M8 3v2M12 3v2"/></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></>,
     check: <path d="m5 12 4 4L19 6"/>,
-    moon: <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>
+    back: <path d="m15 18-6-6 6-6"/>,
+    sliders: <><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></>,
+    more: <><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></>,
   };
-  return <svg viewBox="0 0 24 24" aria-hidden="true">{p[name] || p.grid}</svg>;
+  return <svg {...common}>{paths[name] || paths.receipt}</svg>;
+}
+function Avatar({ id, size = "" }) { const p = person(id); return <span className={`avatar ${p.color} ${size}`}>{p.initials}</span>; }
+function ExpenseRow({ item }) {
+  const p = person(item.paidBy);
+  return <div className="expense-row"><span className={`expense-icon ${item.icon}`}><Icon name={item.icon} size={19}/></span><span className="expense-main"><b>{item.title}</b><small>{item.category} · Paid by {p.name}</small></span><span className="expense-value"><b>{money(item.amount)}</b><small>{item.date}</small></span><Icon name="chevron" size={16}/></div>;
 }
 export default function App() {
-  const [active, setActive] = useState("Overview");
-  const [dark, setDark] = useState(true);
-  const [tasks, setTasks] = useState(seed);
-  const [query, setQuery] = useState("");
-  const [notice, setNotice] = useState("Your GitHub workspace is ready to explore.");
-  const done = tasks.filter(t => t.done).length;
-  const visible = useMemo(() => tasks.filter(t => t.title.toLowerCase().includes(query.toLowerCase())), [tasks, query]);
-  const nav = [["Overview","grid"],["Analytics","chart"],["Projects","layers"],["Settings","settings"]];
-  const select = name => { setActive(name); setNotice(name === "Overview" ? "You are viewing the workspace overview." : name + " view selected — this is an interactive preview."); };
-  return <div className={dark ? "app dark" : "app light"}>
-    <aside className="sidebar">
-      <a className="brand" href="#" onClick={() => select("Overview")}><span className="brand-mark">✳</span><span>orbit<span className="dot">.</span><small>WORKSPACE</small></span></a>
-      <div className="workspace"><span className="workspace-logo">G</span><span><b>GitHub Lab</b><small>Personal workspace</small></span><span className="chevron">⌄</span></div>
-      <div className="nav-label">WORKSPACE</div>
-      <nav>{nav.slice(0,3).map(([n,i])=><button key={n} className={active===n?"nav active":"nav"} onClick={()=>select(n)}><Icon name={i}/>{n}{n==="Projects"&&<small className="count">3</small>}</button>)}</nav>
-      <div className="nav-label preferences">PREFERENCES</div>
-      <button className={active==="Settings"?"nav active":"nav"} onClick={()=>select("Settings")}><Icon name="settings"/>Settings</button>
-      <div className="sidebar-bottom"><div className="help"><span>✧</span><b>Building something?</b><p>Your next idea is one click away.</p><button onClick={()=>setNotice("Your next project starts with a clear idea.")}>Explore workspace <Icon name="arrow"/></button></div><div className="profile"><span className="avatar">R</span><span><b>Roshaan</b><small>Free workspace</small></span><i>•••</i></div></div>
-    </aside>
-    <main className="main">
-      <header className="topbar"><div className="crumb">Workspace <span>/</span> <b>{active}</b></div><div className="actions"><button aria-label="Search tasks" onClick={()=>document.getElementById("task-search")?.focus()}><Icon name="search"/></button><button aria-label="Notifications" onClick={()=>setNotice("You are all caught up. No new notifications.")} className="bell"><Icon name="bell"/><i/></button><span className="divider"/><button className="theme" aria-label="Toggle theme" onClick={()=>setDark(!dark)}><Icon name="moon"/></button><span className="avatar small">R</span></div></header>
-      <div className="content">
-        <section className="welcome"><div><div className="eyebrow"><i/> YOUR SPACE, IN MOTION</div><h1>{active==="Overview"?"Good morning, Roshaan":active}</h1><p>Here’s what’s happening with your workspace today.</p></div><button className="primary" onClick={()=>setNotice("New project action clicked. This demo keeps data in your browser session.")}><Icon name="plus"/>New project</button></section>
-        <div className="notice"><span>✦</span>{notice}<button onClick={()=>setNotice("Your GitHub workspace is ready to explore.")}>×</button></div>
-        <section className="stats">
-          <article className="stat"><div className="stat-head">Active projects <span className="symbol violet"><Icon name="layers"/></span></div><strong>08 <em>↗ 12.5%</em></strong><small>Compared to last month</small><div className="mini-bars">{[25,38,32,55,42,67,60,82,62,90,76,100].map((v,i)=><i key={i} style={{height:v+"%"}}/>)}</div></article>
-          <article className="stat"><div className="stat-head">Tasks completed <span className="symbol green"><Icon name="check"/></span></div><strong>{24+done} <em>↗ 8.2%</em></strong><div className="progress"><i style={{width:(done/3*100)+"%"}}/></div><small>{done} of 3 demo setup tasks completed</small></article>
-          <article className="stat"><div className="stat-head">Team members <span className="symbol orange">⌘</span></div><strong>12 <em className="neutral">+ 2 new</em></strong><div className="people"><i>R</i><i>A</i><i>M</i><i>S</i><b>+8</b></div><small>Across all workspaces</small></article>
-          <article className="stat"><div className="stat-head">Workspace health <span className="symbol blue">✳</span></div><strong>98<sup>/100</sup><label>Excellent</label></strong><div className="health"><i/></div><small>All systems operational</small></article>
-        </section>
-        <section className="middle">
-          <article className="panel activity"><div className="panel-head"><div><h2>Activity overview</h2><p>Your workspace performance</p></div><button className="select" onClick={()=>setNotice("Showing activity for the last 12 weeks.")}>Last 12 weeks⌄</button></div><div className="legend"><span><i/> Completed</span><span><i/> Created</span></div><div className="chart"><div className="axis"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div><div className="plot">{[0,25,50,75,100].map(x=><i className="gridline" key={x} style={{top:x+"%"}}/>)}<div className="bars">{bars.map((v,i)=><div className="pair" key={i}><i style={{height:v+"%"}}/><b style={{height:Math.max(15,v-22)+"%"}}/></div>)}</div></div></div><div className="months"><span>Oct 06</span><span>Oct 20</span><span>Nov 03</span><span>Nov 17</span><span>Dec 01</span><span>Dec 15</span></div></article>
-          <article className="panel progress-panel"><div className="panel-head"><div><h2>Project progress</h2><p>Current sprint status</p></div><button className="dots" onClick={()=>setNotice("Project progress menu opened.")}>•••</button></div><div className="donut"><div><b>76%</b><small>COMPLETED</small></div></div><div className="progress-legend"><div><span><i className="v"/>Completed</span><b>76%</b></div><div><span><i className="m"/>In progress</span><b>18%</b></div><div><span><i className="o"/>Pending</span><b>6%</b></div></div></article>
-        </section>
-        <section className="bottom">
-          <article className="panel tasks"><div className="panel-head"><div><h2>Getting started</h2><p>A few things to finish your setup</p></div><b className="done">{done}/3 DONE</b></div><label className="search"><Icon name="search"/><input id="task-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search tasks..."/></label><div className="task-list">{visible.map(t=><button className="task" key={t.id} onClick={()=>setTasks(old=>old.map(x=>x.id===t.id?{...x,done:!x.done}:x))}><span className={t.done?"checkbox checked":"checkbox"}>{t.done&&<Icon name="check"/>}</span><span className="task-copy"><b className={t.done?"struck":""}>{t.title}</b><small>{t.detail}</small></span><span className={t.done?"status complete":"status pending"}>{t.done?"Completed":"Pending"}</span></button>)}{!visible.length&&<p className="empty">No matching tasks.</p>}</div></article>
-          <article className="panel launch"><div className="orbit"><span>✳</span><i/><b>✦</b></div><div><div className="eyebrow">MADE FOR MOMENTUM</div><h2>Big ideas need a little orbit.</h2><p>Keep your projects moving and turn small steps into meaningful progress.</p><button onClick={()=>setNotice("Workspace tour started — explore the interactive controls.")}>Take a quick tour <Icon name="arrow"/></button></div></article>
-        </section>
-        <footer><span>© 2026 Orbit Workspace</span><span>Designed for focus ✳</span><span>Live preview experiment · v1.0</span></footer>
-      </div>
+  const [tab, setTab] = useState("Home");
+  const [expenses, setExpenses] = useState(seedExpenses);
+  const [showAdd, setShowAdd] = useState(false);
+  const [title, setTitle] = useState("");
+  const [amount, setAmount] = useState("");
+  const [category, setCategory] = useState("Ration");
+  const [paidBy, setPaidBy] = useState("roshaan");
+  const [splitMode, setSplitMode] = useState("everyone");
+  const [selected, setSelected] = useState(people.map(p => p.id));
+  const [month, setMonth] = useState("December 2026");
+  const [toast, setToast] = useState("");
+  const total = expenses.reduce((s, e) => s + e.amount, 0);
+  const shares = useMemo(() => {
+    const out = Object.fromEntries(people.map(p => [p.id, { paid: 0, share: 0 }]));
+    expenses.forEach(e => {
+      out[e.paidBy].paid += e.amount;
+      const ids = e.split.length ? e.split : people.map(p => p.id);
+      ids.forEach(id => { out[id].share += e.amount / ids.length; });
+    });
+    return out;
+  }, [expenses]);
+  const net = id => shares[id].paid - shares[id].share;
+  const myNet = net("roshaan");
+  const addExpense = e => {
+    e.preventDefault();
+    if (!title.trim() || !Number(amount) || Number(amount) <= 0 || !selected.length) return;
+    const ids = splitMode === "everyone" ? people.map(p => p.id) : selected;
+    setExpenses([{ id: Date.now(), title: title.trim(), category, amount: Number(amount), paidBy, date: "Just now", split: ids, icon: ({Ration:"basket",Milk:"milk",Gas:"flame",Vegetables:"carrot",Home:"sparkles",Water:"droplet",Food:"coffee"})[category] || "basket" }, ...expenses]);
+    setTitle(""); setAmount(""); setShowAdd(false); setTab("Expenses"); setToast("Expense added to this preview.");
+    setTimeout(() => setToast(""), 2600);
+  };
+  const openAdd = () => { setShowAdd(true); setToast(""); };
+  return <div className="phone-app">
+    <header className="app-header">
+      <div className="brandline"><span className="brand-icon"><Icon name="home" size={18}/></span><span><b>RoomKhata</b><small>GREEN HOUSE · ROOM 204</small></span></div>
+      <button className="month-chip" onClick={() => setMonth(month === "December 2026" ? "November 2026" : "December 2026")}><Icon name="calendar" size={15}/>{month}<span>⌄</span></button>
+    </header>
+    <main className="screen">
+      {tab === "Home" && <>
+        <section className="greeting"><div><p>THURSDAY, 27 DECEMBER</p><h1>Room ka hisaab,<br/><em>ab simple.</em></h1></div><span className="home-art"><span>₹</span><i/><b>✳</b></span></section>
+        <section className="balance-card"><div className="balance-top"><span>YOUR BALANCE</span><span className="live-dot">THIS MONTH</span></div><div className="balance-amount">{myNet >= 0 ? "+" : "−"}{money(Math.abs(myNet))}</div><p>{myNet < 0 ? "You need to pay your room" : "You are owed by the room"}</p><div className="balance-divider"/><div className="balance-foot"><span><small>You paid</small><b>{money(shares.roshaan.paid)}</b></span><span><small>Your share</small><b>{money(shares.roshaan.share)}</b></span><span><small>Room total</small><b>{money(total)}</b></span></div></section>
+        <section className="quick-stats"><div><span className="stat-icon green-bg"><Icon name="receipt" size={17}/></span><span><b>{expenses.length}</b><small>Expenses</small></span></div><div><span className="stat-icon peach-bg"><Icon name="users" size={17}/></span><span><b>{people.length}</b><small>Room members</small></span></div><div><span className="stat-icon lilac-bg"><Icon name="wallet" size={17}/></span><span><b>{money(total)}</b><small>Total spent</small></span></div></section>
+        <section className="section-block"><div className="section-heading"><div><h2>Room members</h2><p>Contribution this month</p></div><button onClick={()=>setTab("Members")}>See all <Icon name="arrow" size={14}/></button></div><div className="member-strip">{people.map(p=><button className="member-mini" key={p.id} onClick={()=>setTab("Members")}><Avatar id={p.id}/><b>{p.you?"You":p.name}</b><small className={net(p.id)>=0?"positive":"negative"}>{net(p.id)>=0?"+":"−"}{money(Math.abs(net(p.id)))}</small></button>)}</div></section>
+        <section className="section-block recent-block"><div className="section-heading"><div><h2>Recent expenses</h2><p>Latest room purchases</p></div><button onClick={()=>setTab("Expenses")}>View all <Icon name="arrow" size={14}/></button></div><div className="expense-list">{expenses.slice(0,4).map(e=><ExpenseRow key={e.id} item={e}/>)}</div></section>
+        <button className="floating-add" onClick={openAdd}><Icon name="plus" size={22}/><span>Add expense</span></button>
+      </>}
+      {tab === "Expenses" && <><div className="page-title"><div><p>YOUR ROOM RECORD</p><h1>Expenses</h1></div><button className="round-add" onClick={openAdd}><Icon name="plus"/></button></div><div className="summary-tile"><span>ROOM SPENDING</span><b>{money(total)}</b><small>{expenses.length} purchases recorded this month</small></div><div className="section-heading list-heading"><div><h2>All transactions</h2><p>Newest first</p></div><button className="filter-button" onClick={()=>setToast("All categories are currently shown.")}><Icon name="sliders" size={16}/> Filter</button></div><div className="expense-list full-list">{expenses.map(e=><ExpenseRow key={e.id} item={e}/>)}</div></>}
+      {tab === "Members" && <><div className="page-title"><div><p>YOUR ROOMMATES</p><h1>Members</h1></div><span className="member-count">{people.length} people</span></div><div className="member-banner"><div className="stacked-avatars">{people.map(p=><Avatar key={p.id} id={p.id}/>)}</div><b>Green House · Room 204</b><small>All members share the room expenses</small></div><div className="section-heading list-heading"><div><h2>Contribution overview</h2><p>Paid vs. individual share</p></div></div><div className="member-cards">{people.map(p=><article className="member-card" key={p.id}><div className="member-card-top"><Avatar id={p.id}/><div><b>{p.name}{p.you?" (You)":""}</b><small>Room member</small></div><span className={net(p.id)>=0?"status-pill positive-pill":"status-pill negative-pill"}>{net(p.id)>=0?"Gets back":"Needs to pay"}</span></div><div className="member-numbers"><span><small>Paid</small><b>{money(shares[p.id].paid)}</b></span><span><small>Share</small><b>{money(shares[p.id].share)}</b></span><span><small>Net</small><b className={net(p.id)>=0?"positive":"negative"}>{net(p.id)>=0?"+":"−"}{money(Math.abs(net(p.id)))}</b></span></div></article>)}</div></>}
+      {tab === "Balance" && <><div className="page-title"><div><p>SETTLE UP</p><h1>Room balance</h1></div><span className="settle-icon"><Icon name="wallet" size={20}/></span></div><div className="balance-summary"><span>YOUR CURRENT BALANCE</span><b className={myNet>=0?"positive":"negative"}>{myNet>=0?"+":"−"}{money(Math.abs(myNet))}</b><p>{myNet<0?"You need to pay this amount to settle your share.":"The room needs to return this amount to you."}</p></div><div className="section-heading list-heading"><div><h2>Who owes whom</h2><p>Based on contributions and equal split</p></div></div><div className="settlement-list">{people.filter(p=>net(p.id)<-0.5).map(debtor=>people.filter(p=>net(p.id)>0.5).map(creditor=><div className="settlement-row" key={debtor.id+creditor.id}><div className="settlement-people"><Avatar id={debtor.id}/><span><b>{debtor.you?"You":debtor.name}</b><small>pays</small></span><Icon name="arrow" size={16}/><Avatar id={creditor.id}/><span><b>{creditor.you?"You":creditor.name}</b><small>receives</small></span></div><b className="settle-amount">{money(Math.min(-net(debtor.id),net(creditor.id)))}</b></div>))}</div><p className="settle-note">Suggested settlements are an estimate based on the current expense split.</p></>}
     </main>
+    <nav className="bottom-nav">{[["Home","home"],["Expenses","receipt"],["Members","users"],["Balance","wallet"]].map(([name,icon])=><button key={name} className={tab===name?"selected":""} onClick={()=>setTab(name)}><Icon name={icon} size={20}/><span>{name}</span></button>)}</nav>
+    {toast && <div className="toast"><Icon name="check" size={16}/>{toast}</div>}
+    {showAdd && <div className="modal-backdrop" onClick={()=>setShowAdd(false)}><form className="expense-modal" onSubmit={addExpense} onClick={e=>e.stopPropagation()}><div className="modal-heading"><div><p>ROOM EXPENSE</p><h2>Add a purchase</h2></div><button type="button" onClick={()=>setShowAdd(false)}><Icon name="close"/></button></div><label className="field-label">What did you buy?</label><input className="text-field" value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Monthly groceries" required/><label className="field-label">Amount</label><div className="amount-input"><span>₹</span><input type="number" min="1" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="0" required/></div><label className="field-label">Category</label><select className="text-field" value={category} onChange={e=>setCategory(e.target.value)}>{["Ration","Milk","Gas","Vegetables","Home","Water","Food"].map(c=><option key={c}>{c}</option>)}</select><label className="field-label">Who paid?</label><div className="payer-options">{people.map(p=><button type="button" key={p.id} className={paidBy===p.id?"payer selected-payer":"payer"} onClick={()=>setPaidBy(p.id)}><Avatar id={p.id} size="tiny"/>{p.you?"You":p.name}{paidBy===p.id&&<Icon name="check" size={14}/>}</button>)}</div><label className="field-label">Split this expense</label><div className="split-options"><button type="button" className={splitMode==="everyone"?"split-option active-split":"split-option"} onClick={()=>{setSplitMode("everyone");setSelected(people.map(p=>p.id));}}><b>Everyone</b><small>Divide equally between all 4</small></button><button type="button" className={splitMode==="selected"?"split-option active-split":"split-option"} onClick={()=>setSplitMode("selected")}><b>Choose members</b><small>Only selected people share it</small></button></div>{splitMode==="selected"&&<div className="select-members">{people.map(p=><label key={p.id}><input type="checkbox" checked={selected.includes(p.id)} onChange={e=>setSelected(old=>e.target.checked?[...old,p.id]:old.filter(x=>x!==p.id))}/><Avatar id={p.id} size="tiny"/>{p.you?"You":p.name}</label>)}</div>}<button className="save-expense" type="submit" disabled={!title.trim()||!amount||Number(amount)<=0||!selected.length}>Save expense <Icon name="arrow" size={17}/></button><p className="local-note">UI preview only · Changes stay in this open session</p></form></div>}
   </div>;
 }
